@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2. Instead of letting Gemini answer from memory, handler.py searches our 12 indexed handbook rules first, hands Gemini only the top 5 matching passages, and tells it to cite those rule IDs. Then found_rule_ids() in handbook_search.py checks every rule ID in the reply against the IDs the search actually found—so a made-up rule like FIN-099 is dropped and never shown as a source. On top of that, handler.py sets the confidence label from the top cited rule's similarity score ("verified" when it is at least 0.7, "partial" below that, or "unsure" if no real rule was cited).
 3.
 4. If the Gemini API fails or gets busy, gemini_client.py automatically retries up to 3 times, waiting a little longer between each try (1 second, then 2 seconds), so a brief hiccup doesn't break the chat. If all 3 attempts fail, it hands the error back to handler.py, which logs what happened and shows a friendly apology asking them to try again in a moment. 
 5.
-6.
+6. To find relevant rules by meaning rather than exact keywords, search() in handbook_search.py relies on vector similarity with top-k retrieval: it embeds the question into a vector and pulls the 5 closest rule passages from ChromaDB by cosine distance (converted to a 0 to 1 score). Then found_rule_ids() builds a Python set of the rule IDs those search results returned, so checking whether each cited ID is real takes a single lookup no matter how large the handbook grows. Alongside that, gemini_client.py uses exponential backoff across up to 3 attempts (1 second then 2 seconds) to give a busy API room to recover.
 7. For a single question right now, the desk makes one call to Gemini 3.5 Flash Lite and reads the exact token count straight from the model's response instead of guessing. For the first test question ("What is FinnacleDesk?"), that single answer used 82 tokens (44 for the prompt and 38 for the reply) and took 2.3 seconds.
 8.
