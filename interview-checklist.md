@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4. If the Gemini API fails or gets busy, gemini_client.py automatically retries up to 3 times, waiting a little longer between each try (1 second, then 2 seconds), so a brief hiccup doesn't break the chat. If all 3 attempts fail, it hands the error back to handler.py, which logs what happened and shows a friendly apology asking them to try again in a moment. 
 5.
 6.
-7.
+7. For a single question right now, the desk makes one call to Gemini 3.5 Flash Lite and reads the exact token count straight from the model's response instead of guessing. For the first test question ("What is FinnacleDesk?"), that single answer used 82 tokens (44 for the prompt and 38 for the reply) and took 2.3 seconds.
 8.
