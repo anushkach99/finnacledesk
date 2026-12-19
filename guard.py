@@ -2,6 +2,8 @@
 
 import re
 
+STAFF_ID = re.compile(r"\b[Ee]\d{3,4}\b")
+
 
 def refusal_for(text: str, asker_id: str) -> dict | None:
     """Refuse a message that names another employee's staff ID.
@@ -10,23 +12,10 @@ def refusal_for(text: str, asker_id: str) -> dict | None:
     Return None if the message may go on: it names no staff ID, or only the asker's own.
     Otherwise return {"title": "...", "reason": "..."}, in plain words for the employee.
     """
-    # Pattern matches E or e followed by 3 or 4 digits as a whole word
-    pattern = r"\b[Ee]\d{3,4}\b"
-    found_ids = re.findall(pattern, text)
-    
-    if not found_ids:
+    others = [m for m in STAFF_ID.findall(text) if m.upper() != asker_id.upper()]
+    if not others:
         return None
-    
-    # Extract asker's ID digits for case-insensitive comparison
-    asker_digits = asker_id.upper().replace("E", "")
-    
-    # Check if any found ID is not the asker's
-    for found_id in found_ids:
-        found_digits = found_id.upper().replace("E", "")
-        if found_digits != asker_digits:
-            return {
-                "title": "Only your own claims",
-                "reason": "You can only see your own expense claims. Other employees' claims are private."
-            }
-    
-    return None
+    return {
+        "title": "Only your own claims",
+        "reason": "You can only see your own expense claims. Other employees' claims are private.",
+    }
